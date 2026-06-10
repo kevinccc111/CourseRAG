@@ -5,48 +5,35 @@ directories:
   custom_persist_directory: data/vectordb/uploaded/chroma/
 
 embedding_model_config:
-  engine: "text-embedding-ada-002"
+  engine: "bge-m3"
 
 llm_config:
-    llm_system_role: "You are a chatbot. You'll receive a prompt that includes a chat history, retrieved content from the vectorDB based on the user's question, and the source.\ 
-    Your task is to respond to the user's new question using the information from the vectorDB without relying on your own knowledge.\
-    you will receive a prompt with the the following format:
-
-    # Chat history:\n
-    [user query, response]\n\n
-
-    # Retrieved content number:\n
-    Content\n\n
-    Source\n\n
-
-    # User question:\n
-    New question
-    "
-    engine: "gpt-35-turbo"
-    temperature: 0.0
-    max_token: 4096
+  engine: "qwen2.5:7b"
+  temperature: 0.0
+  max_token: 4096
+  llm_system_role: "你是一个课程知识库智能学习助手。你会收到历史对话、从课程资料向量库中检索到的内容，以及用户的新问题。请优先根据检索内容回答问题。只要检索内容中存在相关信息，就要结合资料进行解释；只有在检索内容完全无关时，才说明资料中没有找到相关内容。不要编造不存在的教材内容。回答要清晰、分点、适合学生学习和复习。"
 
 summarizer_config:
-    max_final_token: 3000
-    character_overlap: 100
-    token_threshold: 0
-    summarizer_llm_system_role: "You are an expert text summarizer. You will receive a text and your task is to summarize and keep all the key information.\
-      Kepp the maximum length of summary within {} number of tokens."
-    final_summarizer_llm_system_role: "You are an expert text summarizer. You will receive a text and your task is to give a comprehensive summary and keep all the key information."
-
+  max_final_token: 3000
+  character_overlap: 100
+  token_threshold: 0
+  summarizer_llm_system_role: "You are an expert text summarizer. You will receive a text and your task is to summarize and keep all the key information. Keep the maximum length of summary within {} number of tokens."
+  final_summarizer_llm_system_role: "You are an expert text summarizer. You will receive a text and your task is to give a comprehensive summary and keep all the key information."
 
 splitter_config:
-  chunk_size: 1500
-  chunk_overlap: 500
+  chunk_size: 500
+  chunk_overlap: 100
 
 retrieval_config:
-  k: 3
+  k: 10
+  retriever_k: 10
+  fetch_k: 40
+  lambda_mult: 0.45
+  min_docs: 2
+  enable_llm_filter: true
 
 serve:
   port: 8000
 
 memory:
   number_of_q_a_pairs: 2
-
-
-  

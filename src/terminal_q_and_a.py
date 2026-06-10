@@ -1,48 +1,76 @@
 """
-This module is not part of the main RAG-GPT pipeline and it is only for showing how we can perform RAG using openai and vectordb in the terminal.
+终端版 RAG 测试脚本。
 
-To execute the code, after preparing the python environment and the vector database, in the terminal execute:
-
-python src\terminal_q_and_a.py
+运行方式：
+python src/terminal_q_and_a.py
 """
 
-import openai
-import yaml
-from langchain.embeddings.openai import OpenAIEmbeddings
-from langchain.vectorstores import Chroma
-from typing import List, Tuple
-from utils.load_config import LoadConfig
+from typing import List
 
-# For loading openai credentials
+from langchain_community.vectorstores import Chroma
+from langchain_ollama import ChatOllama
+
+from utils.load_config import LoadConfig
+from utils.retriever import LocalRetriever
+
 APPCFG = LoadConfig()
 
-with open("configs/app_config.yml") as cfg:
-    app_config = yaml.load(cfg, Loader=yaml.FullLoader)
 
-# Load the embedding function
-embedding = OpenAIEmbeddings()
-# Load the vector database
-vectordb = Chroma(persist_directory=APPCFG.persist_directory,
-                  embedding_function=embedding)
+embedding = APPCFG.embedding_model
+
+vectordb = Chroma(
+    persist_directory=APPCFG.persist_directory,
+    embedding_function=embedding
+)
 
 print("Number of vectors in vectordb:", vectordb._collection.count())
 
-# Prepare the RAG with openai in terminal
+llm = ChatOllama(
+    model=APPCFG.llm_engine,
+    temperature=0
+)
+
+retriever = LocalRetriever(
+    vectordb=vectordb,
+    model_name=APPCFG.llm_engine,
+    temperature=0,
+    k=getattr(APPCFG, "retriever_k", 8),
+    fetch_k=getattr(APPCFG, "retriever_fetch_k", 30),
+    lambda_mult=getattr(APPCFG, "retriever_lambda_mult", 0.5)
+)
+
 while True:
     question = input("\n\nEnter your question or press 'q' to exit: ")
-    if question.lower() =='q':
+
+    if question.lower() == "q":
         break
-    question = "# user new question:\n" + question
-    docs = vectordb.similarity_search(question, k=APPCFG.k)
-    retrieved_docs_page_content: List[Tuple] = [
-        str(x.page_content)+"\n\n" for x in docs]
-    retrived_docs_str = "# Retrieved content:\n\n" + str(retrieved_docs_page_content)
-    prompt = retrived_docs_str + "\n\n" + question
-    response = openai.ChatCompletion.create(
-        engine=APPCFG.llm_engine,
-        messages=[
-            {"role": "system", "content": APPCFG.llm_system_role},
-            {"role": "user", "content": prompt}
-        ]
-    )
-    print(response['choices'][0]['message']['content'])
+
+    docs, rewritten_query = retriever.retrieve(question)
+
+    retrieved_docs_page_content: List[str] = [
+        f"【片段 {i + 1}】\n{x.page_content}\n"
+        for i, x in enumerate(docs)
+    ]
+
+    retrieved_docs_str = "\n\n".join(retrieved_docs_page_content)
+
+    prompt = f"""
+请基于检索到的课程资料回答用户问题。
+如果资料中没有答案，请明确说明“资料中没有找到相关内容”，不要编造。
+
+用户问题：
+{question}
+
+检索改写查询：
+{rewritten_query}
+
+检索内容：
+{retrieved_docs_str}
+"""
+
+    response = llm.invoke([
+        ("system", APPCFG.llm_system_role),
+        ("human", prompt)
+    ])
+
+    print(response.content)

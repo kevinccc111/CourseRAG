@@ -1,30 +1,206 @@
-![RAG-GPT](assets/RAG-GPT.png)
+# CourseRAG
 
-This RAG chatbot offers versatile usage through three different methods:
+A local Retrieval-Augmented Generation (RAG) system for course materials powered by Ollama, Qwen2.5 and ChromaDB.
 
-- Offline Documents: Engage with documents that you've pre-processed and vectorized. These documents can be seamlessly integrated into your chat sessions.
-- Real-time Uploads: Easily upload documents during your chat sessions, allowing the chatbot to process and respond to the content on-the-fly.
-- Summarization Requests: Request the chatbot to provide a comprehensive summary of an entire PDF or document in a single interaction, streamlining information retrieval.
+![CourseRAG](assets/RAG-GPT.png)
 
-To employ any of these methods, simply configure the appropriate settings in the "RAG with" dropdown menu within the chatbot interface. Tailor your interactions with documents to suit your preferences and needs efficiently.
+## Features
 
-The user interface is crafted with gradio, ensuring an intuitive and user-friendly experience.
-The model incorporates memory, retaining user Q&As for an enhanced and personalized user experience.
-For each response, you can access the retrieved content along with the option to view the corresponding PDF.
+### PDF Question Answering
 
-## Setup
+* Upload course PDFs
+* Automatic document chunking
+* Vector database indexing with ChromaDB
+* Retrieval-Augmented Generation (RAG)
+* Source citation support
 
-You will need to sign up for an OpenAI API key and add it to the `.env` file. Then:
+### PDF Summarization
+
+* One-click PDF summarization
+* Optimized for local small models
+* Evidence extraction + structured summarization
+* Suitable for lecture notes and course materials
+
+### Local LLM Deployment
+
+* No OpenAI API required
+* Fully offline
+* Ollama integration
+* Supports Qwen2.5 series models
+
+### Chat Memory
+
+* Conversation history retention
+* Multi-turn question answering
+
+### User Interface
+
+* Built with Gradio
+* File upload support
+* PDF preview support
+* Retrieval result inspection
+
+---
+
+## Architecture
+
+PDF Documents
+
+↓
+
+PyPDFLoader
+
+↓
+
+Text Chunking
+
+↓
+
+Embedding Model
+
+↓
+
+ChromaDB
+
+↓
+
+Retriever
+
+↓
+
+Qwen2.5 (Ollama)
+
+↓
+
+Answer Generation
+
+---
+
+## Supported Models
+
+### Chat Models
+
+Recommended:
+
+* qwen2.5:7b
+* qwen2.5:14b
+* deepseek-r1:7b
+* llama3.1:8b
+
+### Embedding Models
+
+Recommended:
+
+* nomic-embed-text
+* bge-m3
+* mxbai-embed-large
+
+---
+
+## Installation
+
+Clone repository:
+
+```bash
+git clone https://github.com/yourname/CourseRAG.git
+
+cd CourseRAG
+```
+
+Create environment:
+
+```bash
+conda create -n courserag python=3.11
+
+conda activate courserag
+```
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
-and run the app with:
+
+---
+
+## Install Ollama
+
+Download:
+
+https://ollama.com
+
+Pull models:
+
+```bash
+ollama pull qwen2.5:7b
+
+ollama pull nomic-embed-text
+```
+
+Start Ollama:
+
+```bash
+ollama serve
+```
+
+---
+
+## Run Application
+
+Start Gradio UI:
+
 ```bash
 python src/raggpt_app.py
 ```
 
-In a seperate terminal, start the web server to host uploaded documents with:
+Optional document server:
+
 ```bash
 python src/serve.py
 ```
+
+Open browser:
+
+```text
+http://127.0.0.1:7860
+```
+
+---
+
+## Project Structure
+
+```text
+CourseRAG
+│
+├── src/
+│   ├── raggpt_app.py
+│   ├── serve.py
+│   └── utils/
+│
+├── assets/
+│
+├── uploads/
+│
+├── chroma_db/
+│
+├── requirements.txt
+│
+└── README.md
+```
+
+---
+
+## Future Improvements
+
+* Hybrid Retrieval (BM25 + Vector Search)
+* Reranker Support
+* OCR for Scanned PDFs
+* Multi-file Knowledge Base
+* Lecture Slide Understanding
+* Agent-based Workflow
+
+---
+
+## License
+
+MIT License

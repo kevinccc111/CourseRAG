@@ -1,2 +1,33 @@
+# Virtual Environment
+.venv/
+venv/
+
+# Environment Variables
 .env
-.venv
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# VSCode
+.vscode/
+
+# JetBrains
+.idea/
+
+# ChromaDB
+chroma_db/
+vector_db/
+vectordb/
+persist_directory/
+
+# Uploaded Files
+uploads/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
